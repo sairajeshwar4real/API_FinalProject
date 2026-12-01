@@ -1,4 +1,4 @@
-# detection/ — Sound event detection with YAMNet (Person B: Sai Rajeshwar Valiveti)
+# detection/ — Sound event detection with YAMNet (Sai Rajeshwar Valiveti)
 
 Night recordings (WAV) → pretrained YAMNet → events in 6 classes (`traffic, voices, alarm, dog_bark, snoring,
 door`) with time, confidence, loudness and an embedding per event, for the index/dashboard and the evaluation.
@@ -6,7 +6,7 @@ door`) with time, confidence, loudness and an embedding per event, for the index
 | File | Contents |
 |---|---|
 | `detect.py` | everything to run detection: class definitions, YAMNet over long files, frames → events, CLI |
-| `evaluate.py` | test/dev nights, adapting Anjali's (Person A) ground truth, scoring, threshold sweep, error analysis, self-test |
+| `evaluate.py` | test/dev nights, adapting Anjali's ground truth, scoring, threshold sweep, error analysis, self-test |
 | `thresholds.json` | final per-class thresholds (tuned on dev nights with non-target sounds, rejection on) |
 | `thresholds_plain.json` | thresholds tuned the same way but without rejection (ablation: `--no-reject`) |
 | `yamnet_class_map.csv` | YAMNet's 521 class names (only used by the self-test) |
@@ -61,7 +61,7 @@ All steps are on by default; ablations: `--no-reject`, `--no-exclusive`, `--no-n
 ## Evaluation (`evaluate.py`)
 
 ```bash
-# Anjali's (Person A) ground truth -> our classes (+ "other" = non-target sounds), start/end tightened to the audible part
+# Anjali's ground truth -> our classes (+ "other" = non-target sounds), start/end tightened to the audible part
 python detection/evaluate.py prepare-gt --gt generator/out/ground_truth.csv --esc50 data/ESC-50-master --out data/ground_truth_ours.csv
 
 # score (test set = Anjali's nights; clean nights 1-4 and overlapping nights 5-6 separately)
@@ -88,7 +88,7 @@ Thresholds are tuned **only** on the dev nights; Anjali's nights are the untouch
 |---|---|
 | training | none (YAMNet is pretrained) |
 | tuning | 3 dev nights × 1 h, ~150 events each, 50 % non-target sounds, −50 dBFS pink background |
-| test | Anjali's (Person A) 6 nights × 1 h (223 events, 103 in our classes; nights 5–6 have overlapping events) |
+| test | Anjali's 6 nights × 1 h (223 events, 103 in our classes; nights 5–6 have overlapping events) |
 
 Caveat: dev and test nights both draw from ESC-50 (different non-target categories, partly the same target clips).
 

@@ -1,10 +1,10 @@
-# index/ — Event index, similarity search and dashboard (Person C: Likhitha P)
+# index/ — Event index, similarity search and dashboard (Likhitha P)
 
 | File | Contents |
 |---|---|
 | `eventindex.py` | builds the SQLite index + embedding matrix, `EventIndex` (filter, similarity, audio), retrieval evaluation, CLI |
 | `app.py` | Streamlit dashboard, including live analysis of recorded/uploaded audio |
-| `search_eval.csv` | retrieval results on Anjali's (Person A) nights (for the report) |
+| `search_eval.csv` | retrieval results on Anjali's nights (for the report) |
 
 ## Run
 
