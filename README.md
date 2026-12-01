@@ -4,9 +4,9 @@ Pipeline: night generator -> detection (YAMNet) -> event table -> index + dashbo
 
 | Folder | Owner | What |
 |---|---|---|
-| `generator/` | A | builds synthetic nights from ESC-50 / UrbanSound8K + ground truth |
-| `detection/` | B | YAMNet detection -> `events.csv` + embeddings (see `detection/README.md`) |
-| `index/` | C | SQLite + embedding search + Streamlit dashboard |
+| `generator/` | Anjali Y (Person A) | builds synthetic nights from ESC-50 / UrbanSound8K + ground truth |
+| `detection/` | Sai Rajeshwar Valiveti (Person B) | YAMNet detection -> `events.csv` + embeddings (see `detection/README.md`) |
+| `index/` | Likhitha P (Person C) | SQLite + embedding search + Streamlit dashboard |
 | `eval/` | D | evaluation, figures, report |
 | `data/` | all | local only (not in git): datasets, nights, ground truth |
 

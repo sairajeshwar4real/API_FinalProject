@@ -10,3 +10,10 @@ detection/output_test/
 *.npz
 __pycache__/
 .DS_Store
+
+# generated locally
+.venv/
+*.bak
+detection/output_dev/
+index/events.db
+index/embeddings.npy
