@@ -1,17 +1,3 @@
-"""Event index (Person C): SQLite database + YAMNet-embedding similarity search + retrieval evaluation.
-
-  python index/eventindex.py build --events detection/output/events.csv --nights generator/out/nights \
-        --gt data/ground_truth_ours.csv                       # -> index/events.db + index/embeddings.npy
-  python index/eventindex.py search --class dog_bark --night night_03
-  python index/eventindex.py search --similar 42 --k 5 [--same-class]
-  python index/eventindex.py eval --k 1 5 10 --csv index/search_eval.csv
-
-Database: events(event_id, night_id, start_s, end_s, duration_s, class, confidence, level_db, snr_db, top_label,
-emb_row), nights(night_id, audio_path, duration_s, n_events), ground_truth(night_id, start_s, end_s, class,
-src_class, snr_db). embeddings.npy holds the L2-normalised 1024-d YAMNet embeddings (row = emb_row), so cosine
-similarity is one matrix-vector product. eval: every detected event that overlaps a ground-truth event gets
-its true label; precision@k = share of its k nearest neighbours with the same label (vs. random).
-"""
 import argparse, csv, glob, os, sqlite3, sys
 
 import numpy as np
@@ -95,7 +81,6 @@ class EventIndex:
         self.row_to_id = {int(r): int(e) for e, r in zip(self.events.event_id, self.events.emb_row) if pd.notna(r)}
 
     def query(self, nights=None, classes=None, t_min=None, t_max=None, min_conf=None, level_min=None, level_max=None):
-        """SQL filter; times in seconds from the start of the night (events overlapping [t_min, t_max])."""
         where, params = [], []
         for col, vals in (("night_id", nights), ("class", classes)):
             if vals:
@@ -140,7 +125,6 @@ class EventIndex:
                                e.night_id if other_nights_only else None)
 
     def audio(self, event_id, pad_s=0.5, max_s=15.0):
-        """The event's sound cut from its night recording, peak-normalised: (samples, sr) or (None, None)."""
         e = self.event(event_id)
         r = self.nights[self.nights.night_id == e.night_id]
         path = r.iloc[0].audio_path if len(r) else None

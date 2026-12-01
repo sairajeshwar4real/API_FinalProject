@@ -1,20 +1,3 @@
-"""Test nights, ground truth and scoring for the detector (Person B).
-
-  python detection/evaluate.py make-night --esc50 data/ESC-50-master --out data/dev_nights --night-id dev_01 \
-        --minutes 60 --events 150 --distractor-frac 0.5 --floor-db -50 --seed 1
-  python detection/evaluate.py prepare-gt --gt generator/out/ground_truth.csv --esc50 data/ESC-50-master \
-        --out data/ground_truth_ours.csv
-  python detection/evaluate.py score    --gt data/ground_truth_ours.csv --events detection/output/events.csv
-  python detection/evaluate.py diagnose --gt data/ground_truth_ours.csv --events detection/output/events.csv
-  python detection/evaluate.py sweep    --gt data/dev_nights/ground_truth.csv --frames detection/output_dev/frames \
-        --write-thresholds detection/thresholds.json
-  python detection/evaluate.py selftest
-
-Matching (score/sweep/diagnose): same night and class, one-to-one, highest confidence first.
---criterion overlap (default): any time overlap counts as found; onset: |onset difference| <= --collar s.
-Ground-truth classes are mapped to ours (A's 23 classes -> 6 + "other"); "other" events are
-non-target sounds: never expected, so a detection on one is a false positive ("distractor").
-"""
 import argparse, csv, glob, json, os, shutil, sys, tempfile
 from collections import Counter, defaultdict
 from math import gcd
@@ -28,8 +11,7 @@ import detect as D  # noqa: E402
 
 SR = D.SR
 
-
-# ============================================================== ground truth / events I/O
+# Ground Truth / events I/O
 def load_rows(path):
     rows = list(csv.DictReader(open(path, newline="")))
     for r in rows:
@@ -41,7 +23,6 @@ def load_rows(path):
 
 
 def match(gt, pred, collar=1.0, nights=None, criterion="overlap"):
-    """Per-class TP/FP/FN and the matched (gt, pred) pairs."""
     G, P = defaultdict(list), defaultdict(list)
     for rows, dst in ((gt, G), (pred, P)):
         for r in rows:
@@ -94,7 +75,7 @@ def cmd_score(a):
     report(*match(load_rows(a.gt), load_rows(a.events), a.collar, set(a.nights) if a.nights else None, a.criterion))
 
 
-# ============================================================== threshold sweep (on cached YAMNet frames)
+# Threshold sweep (on cached YAMNet frames)
 def cmd_sweep(a):
     gt, cfg = load_rows(a.gt), D.config_from_args(a)
     loaded = [(os.path.basename(f)[:-4], *D.load_frames(f)) for f in sorted(glob.glob(os.path.join(a.frames, "*.npz")))
@@ -130,7 +111,7 @@ def cmd_sweep(a):
         print(f"wrote {a.write_thresholds}")
 
 
-# ============================================================== error analysis
+# Error Analysis
 def cmd_diagnose(a):
     gt, ev = load_rows(a.gt), load_rows(a.events)
     _, pairs = match(gt, ev, a.collar, criterion=a.criterion)
@@ -193,7 +174,7 @@ def cmd_diagnose(a):
         print(f"snr {lab:>10s}: {h:3d}/{n:<3d} = {h / n:.2f}")
 
 
-# ============================================================== audio helpers
+# Audio Helpers
 def load_16k(path):
     x, sr = sf.read(path, dtype="float32", always_2d=True)
     x = x.mean(axis=1)
@@ -204,8 +185,6 @@ def load_16k(path):
 
 
 def trim(x, rel_db=-20.0, above_floor_db=10.0, block=320, smooth=5):
-    """Keep only the audible part: smoothed 20 ms level above both (peak + rel_db) and (clip floor + 10 dB).
-    Returns (trimmed, offset in samples)."""
     n = len(x) // block
     if n == 0:
         return x, 0
@@ -229,7 +208,7 @@ def background(kind, n, rng):
     return (x / (np.std(x) + 1e-9)).astype(np.float32)
 
 
-# ============================================================== test / development nights
+# Test / Development nights
 def cmd_make_night(a):
     rng = np.random.default_rng(a.seed)
     m = D.DATASET_TO_OURS["esc50"]
@@ -275,10 +254,8 @@ def cmd_merge_gt(a):
     print(f"merged {len(files)} files, {len(rows)} events -> {a.folder}/ground_truth.csv")
 
 
-# ============================================================== Person A's ground truth -> ours
+# Ground truths from generator/ -> ours
 def cmd_prepare_gt(a):
-    """Add our_class and tighten start/end to the audible part, by redoing A's clip processing
-    (make_nights.py: load -> 16 kHz -> trim at peak-40 dB -> cut to max_event_s) and applying our trim()."""
     def a_trim(x, frame=320):
         n = len(x) // frame
         if n == 0:
@@ -324,9 +301,8 @@ def cmd_prepare_gt(a):
         print(f"warning: {missing} source clips not found; their times are unchanged")
 
 
-# ============================================================== self-test (no TensorFlow)
+# Self-test (no TensorFlow)
 def cmd_selftest(a):
-    """Fake YAMNet with the real framing that 'hears' pure tones; checks chunking, timing, CSV, embeddings."""
     names = [r["display_name"] for r in csv.DictReader(open(a.class_map))]
     ix = {n: i for i, n in enumerate(names)}
     tones = {500: ("Bark", "dog_bark"), 2000: ("Siren", "alarm"), 1000: ("Knock", "door"), 120: ("Snoring", "snoring")}
@@ -375,7 +351,7 @@ def cmd_selftest(a):
         shutil.rmtree(tmp)
 
 
-# ============================================================== CLI
+# CLI
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)

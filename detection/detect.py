@@ -1,18 +1,3 @@
-"""Night-sound event detection with YAMNet (Person B).
-
-    python detection/detect.py --nights generator/out/nights --out detection/output
-
-1. YAMNet (16 kHz, 0.975 s windows every 0.48 s) runs over each night in chunks -> 521 AudioSet scores,
-   a 1024-d embedding per frame, plus a 20 ms loudness track. Cached in OUT/frames/<night>.npz.
-2. AudioSet scores -> our 6 classes (max over the mapped labels), then per class: rejection of frames
-   where a specific non-target sound wins, one class per frame, hysteresis thresholds, merging of
-   close detections, start/end refinement on the loudness track, cross-class suppression (NMS).
-3. Writes OUT/events.csv (night_id, start_s, end_s, class, confidence, level_db, embedding_file,
-   event_id, snr_db, top_label, frame_start, frame_end) and one embedding .npy per event.
-
-Defaults are the final, tuned configuration; switch steps off with --no-reject, --no-nms, etc.
-Rerunning with other options reuses the cache (seconds); --recompute reruns YAMNet.
-"""
 import argparse, csv, glob, json, os, sys
 from dataclasses import dataclass, field
 from math import gcd
@@ -23,7 +8,7 @@ from scipy.signal import resample_poly
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-# ============================================================== classes
+# Classes
 CLASSES = ["traffic", "voices", "alarm", "dog_bark", "snoring", "door"]
 OTHER = "other"
 
@@ -35,7 +20,7 @@ DATASET_TO_OURS = {
     "urbansound8k": {"engine_idling": "traffic", "children_playing": "voices", "car_horn": "alarm",
                      "siren": "alarm", "dog_bark": "dog_bark"},
 }
-# Person A's 23 generator classes -> ours; everything else is a non-target ("other") sound
+# 23 generator classes -> ours; everything else is a non-target ("other") sound
 GT_TO_OURS = {"engine": "traffic", "train": "traffic", "airplane": "traffic", "helicopter": "traffic",
               "laughing": "voices", "crying_baby": "voices", "children": "voices", "alarm": "alarm",
               "siren": "alarm", "car_horn": "alarm", "dog": "dog_bark", "snoring": "snoring", "door_knock": "door"}
@@ -72,7 +57,7 @@ YAMNET_TO_OURS = {
     "snoring": ["Snoring", "Snort"],
     "door": ["Door", "Knock", "Slam", "Sliding door", "Cupboard open or close"],
 }
-# ambience / parent labels: never veto a detection in the rejection step
+# Ambience / Parent labels: never veto a detection in the rejection step
 NEUTRAL_LABELS = {
     "Silence", "Noise", "Environmental noise", "Static", "Mains hum", "Hum", "White noise", "Pink noise",
     "Inside, small room", "Inside, large room or hall", "Inside, public space", "Outside, urban or manmade",
@@ -80,7 +65,7 @@ NEUTRAL_LABELS = {
     "Animal", "Domestic animals, pets", "Breathing", "Wood", "Tap", "Thump, thud"}
 DEFAULT_THRESHOLDS = {"traffic": 0.2, "voices": 0.2, "alarm": 0.2, "dog_bark": 0.2, "snoring": 0.15, "door": 0.15}
 
-# ============================================================== YAMNet over long files
+# YAMNet over long files
 SR, WIN, HOP, RMS_BLOCK = 16000, 15600, 7680, 320          # frame i covers [i*0.48, i*0.48+0.975] s
 WIN_S, HOP_S, RMS_HOP_S = WIN / SR, HOP / SR, RMS_BLOCK / SR
 
@@ -97,7 +82,6 @@ def load_yamnet(handle="https://tfhub.dev/google/yamnet/1"):
 
 
 def read_16k(f, start, n):
-    """n samples of the 16 kHz timeline from an open SoundFile (any rate/channels), zero-padded."""
     sr = f.samplerate
     a = start if sr == SR else int(np.floor(start * sr / SR))
     m = n if sr == SR else int(np.ceil((start + n) * sr / SR)) + 1 - a
@@ -115,7 +99,6 @@ def rms_track(x):
 
 
 def run_night(path, run, chunk=256):
-    """Chunks start on the hop grid, so the result equals one call on the whole file."""
     with sf.SoundFile(path) as f:
         n16 = int(round(f.frames * SR / f.samplerate))
         need, start, S, E, R = WIN + (chunk - 1) * HOP, 0, [], [], []
@@ -133,7 +116,7 @@ def run_night(path, run, chunk=256):
                 duration_s=n16 / SR)
 
 
-# ============================================================== frames -> events
+# Frames -> Events
 @dataclass
 class Config:
     thresholds: dict = None
@@ -153,7 +136,6 @@ class Config:
 
 
 def detect_events(fr, names, cfg=None):
-    """fr: scores [N,521], rms_db [M], optional embeddings [N,1024]. Returns (events, noise floor dBFS)."""
     cfg = cfg or Config()
     idx = {n: i for i, n in enumerate(names)}
     cmap = {c: np.array([idx[n] for n in YAMNET_TO_OURS[c] if n in idx]) for c in CLASSES}
@@ -222,7 +204,7 @@ def detect_events(fr, names, cfg=None):
     return sorted(events, key=lambda e: (e["start_s"], e["class"])), floor
 
 
-# ============================================================== cache + CLI
+# Cache + CLI
 def load_frames(path):
     z = np.load(path)
     fr = {k: (z[k].astype(np.float32) if k in ("scores", "embeddings") else z[k]) for k in z.files}

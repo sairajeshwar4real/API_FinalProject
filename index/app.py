@@ -1,9 +1,3 @@
-"""Night sound event dashboard (Person C).   streamlit run index/app.py   [-- --db index/events.db]
-
-Tabs: Timeline (one night, filters, ground truth underneath, event table) · Event & similar sounds (play an
-event, top-k most similar sounds over all nights) · Record / upload (record in the browser or upload a file:
-YAMNet runs live, shows the detected events and the most similar sounds in the index) · Overview.
-"""
 import io, json, os, sys, tempfile
 
 import numpy as np
@@ -35,7 +29,6 @@ def bars(fig, y, df, color, name, width, hover, data):
 
 
 def timeline(ev, gt, t0, t1, show_gt=True, height=360):
-    """x = minutes, one row per class; ground truth (grey) under each row, non-target sounds in an extra row."""
     fig, ypos, mw = go.Figure(), {c: len(CLASSES) - 1 - i for i, c in enumerate(CLASSES)}, max((t1 - t0) / 60 / 400, 0.02)
     show_gt = show_gt and len(gt) > 0
     if show_gt:
@@ -87,7 +80,6 @@ def yamnet():
 
 @st.cache_data(show_spinner="Running YAMNet …", max_entries=20)
 def analyse(data, lenient):
-    """Decode any audio, run the full detector on it. Returns everything the tab needs (no model objects)."""
     y, sr = sf.read(io.BytesIO(data), dtype="float32", always_2d=True)
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
         sf.write(f.name, y.mean(axis=1), sr)
