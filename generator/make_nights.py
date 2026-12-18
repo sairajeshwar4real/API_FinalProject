@@ -8,9 +8,9 @@ ground-truth CSV so detection accuracy can be measured exactly.
 
 Usage:
     pip install numpy scipy soundfile pandas matplotlib
-    python make_nights.py --download                       # fetch ESC-50 (~600 MB)
-    python make_nights.py --esc50 data/ESC-50-master       # 6 nights x 1 hour
-    python make_nights.py --esc50 data/ESC-50-master --urbansound data/UrbanSound8K \
+    python generator/make_nights.py --download                       # fetch ESC-50 (~600 MB)
+    python generator/make_nights.py --esc50 data/ESC-50-master       # 6 nights x 1 hour
+    python generator/make_nights.py --esc50 data/ESC-50-master --urbansound data/UrbanSound8K \
                           --nights 8 --hours 2 --out out
 
 Outputs (in --out):
