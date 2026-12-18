@@ -53,7 +53,10 @@ def timeline(ev, gt, t0, t1, show_gt=True, height=360):
 
 
 def play(y, sr):
-    st.audio(y, sample_rate=sr) if y is not None else st.caption("audio not available")
+    if y is not None:
+        st.audio(y, sample_rate=sr)
+    else:
+        st.caption("audio not available")
 
 
 def similar_list(idx, sim):
