@@ -33,7 +33,6 @@ night generator -> detection (YAMNet) -> event table + embeddings -> index + das
 | `index/app.py` | Streamlit dashboard |
 | `index/search_eval.csv` | retrieval results (precision@k) |
 | `data/ground_truth_ours.csv` | ground truth mapped to our 6 classes (used for the demo) |
-| `eval/` | reserved for evaluation figures |
 
 Each folder has its own README with details (`detection/README.md`, `index/README.md`).
 
