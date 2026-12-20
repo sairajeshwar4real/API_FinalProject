@@ -19,7 +19,6 @@ night generator -> detection (YAMNet) -> event table + embeddings -> index + das
 | Anjali Yadav | 4886828 | `generator/`: synthetic nights and ground truth |
 | Sai Rajeshwar Valiveti | 4995902 | `detection/`: YAMNet detection, evaluation and threshold tuning |
 | Likhitha Priyanka K | 5004179 | `index/`: SQLite index, similarity search, Streamlit dashboard |
-| Sohan | 4764552 | [add role: e.g. evaluation, figures, report] |
 
 ## Repository layout
 
