@@ -1,0 +1,18 @@
+# NightIndex: all dependencies (generator, detection, index/dashboard)
+# Use Python 3.10 to 3.12 (TensorFlow does not support newer versions yet).
+
+# core
+numpy
+scipy
+pandas
+matplotlib
+soundfile
+
+# detection (YAMNet)
+tensorflow>=2.16        # Apple Silicon: plain `tensorflow` works natively
+tensorflow-hub
+setuptools<81           # tensorflow-hub still needs pkg_resources
+
+# dashboard
+streamlit>=1.40         # >=1.40 for the microphone recorder (st.audio_input)
+plotly
