@@ -1,4 +1,4 @@
-# NightIndex: night-time sound event detection and indexing
+# Night-time sound event detection and indexing
 
 Course project for *Audio Processing and Indexing* (Universiteit Leiden, December 2026).
 
